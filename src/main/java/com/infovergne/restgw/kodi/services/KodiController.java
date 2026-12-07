@@ -32,6 +32,19 @@ public class KodiController {
         this.httpClientApi = httpClientApi;
     }
 
+    @GetMapping("/kodi/addon/videocontrol-{kodiKey}")
+    public ResponseEntity<String> addonVideoControlOff(@RequestParam(value = "token") String token, @PathVariable("kodiKey") String kodiKey) {
+        return doAddonVideoControlRequest(token, "/videocontrol?action=" + kodiKey);
+    }
+    
+    @GetMapping("/kodi/addon/slideshow-{kodiKey}")
+    public ResponseEntity<String> triggerSlideShow(@RequestParam(value = "token") String token, @PathVariable("kodiKey") String kodiKey) {
+        if ("off".equals(kodiKey)) {
+            return doAddonVideoControlRequest(token, "/slideshow?action=off");
+        }
+        return doAddonVideoControlRequest(token, "/slideshow?folder=" + conf.getSlideShowFolder(kodiKey).replace("/", "%2f"));
+    }
+
     @GetMapping("/kodi/control-{kodiKey}")
     public ResponseEntity<String> triggerControl(@RequestParam(value = "token") String token, @PathVariable("kodiKey") String kodiKey) {
         return doRequest(token, conf.getArray(kodiKey));
@@ -45,6 +58,30 @@ public class KodiController {
     @GetMapping("/kodi/playlist-{kodiKey}")
     public ResponseEntity<String> triggerPlayList(@RequestParam(value = "token") String token, @PathVariable("kodiKey") String kodiKey) {
         return doRequest(token, conf.getPlaylist(kodiKey));
+    }
+
+    private ResponseEntity<String> doAddonVideoControlRequest(String inputToken, String urlParams) {
+
+        try {
+            String kodiUrl = conf.getAddonVideoControlUrl();
+            String appToken   = conf.getToken();
+            if (!StringUtils.equals(appToken, inputToken)) {
+                return ResponseEntity.notFound().build();
+            }
+            logger.info("calling " + kodiUrl + urlParams);
+            HttpResponse<String> response = httpClientApi.get(kodiUrl + urlParams);
+            String responseBody = response.body();
+            if (!HttpStatus.resolve(response.statusCode()).is2xxSuccessful()) {
+                logger.error(responseBody);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(responseBody);
+            } else {
+                logger.info(responseBody);
+                return ResponseEntity.ok(responseBody);
+            }
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
+
     }
 
     private ResponseEntity<String> doRequest(String inputToken, JSONArray payload) {

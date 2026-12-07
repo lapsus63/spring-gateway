@@ -12,6 +12,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import java.net.http.HttpResponse;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -30,9 +32,12 @@ public class KodiITCase {
     @Test
     public void kodiPlaylistTest() throws Exception {
         // Given
-        // When
-        doNothing().when(httpClient).post(eq("http://kodi.url/jsonrpc"), any(JSONArray.class));
-        // Then
+        HttpResponse<String> response = mock(HttpResponse.class);
+        when(response.statusCode()).thenReturn(200);
+        when(response.body()).thenReturn("{\"result\":\"OK\"}");
+        when(httpClient.post(eq("http://kodi.url/jsonrpc"), any(JSONArray.class))).thenReturn(response);
+
+        // When & Then
         mvc.perform(MockMvcRequestBuilders.get("/kodi/playlist-victor?token=MY_TOKEN").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());
 

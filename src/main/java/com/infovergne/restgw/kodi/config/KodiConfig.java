@@ -23,6 +23,9 @@ public class KodiConfig {
     @Value("${project.kodi.url}")
     private String url;
 
+    @Value("${project.kodi.addon.videocontrol.url}")
+    private String videoControlUrl;
+
     @Value("classpath:kodi_payloads.json")
     private Resource resourceFile;
 
@@ -35,6 +38,14 @@ public class KodiConfig {
 
     public String getKodiUrl() {
         return url;
+    }
+
+    public String getAddonVideoControlUrl() {
+        return videoControlUrl;
+    }
+    
+    public String getSlideShowFolder(String key) {
+        return kodiPayloads.getJSONObject("slideshows").getString(key);
     }
 
     public String getToken() {
