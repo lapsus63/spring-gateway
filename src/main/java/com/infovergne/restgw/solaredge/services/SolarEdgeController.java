@@ -1,13 +1,13 @@
 package com.infovergne.restgw.solaredge.services;
 
 
-import com.infovergne.restgw.api.HttpClientApi;
 import com.infovergne.restgw.solaredge.SolarEdgeScheduler;
 import com.infovergne.restgw.solaredge.config.SolarEdgeConfig;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,18 +15,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@ConditionalOnProperty(name = "project.solaredge.token")
+@ConditionalOnExpression("!'${project.solaredge.token:}'.isEmpty() || !'${project.solaredge.client-id:}'.isEmpty()")
 public class SolarEdgeController {
 
     private static final Log logger = LogFactory.getLog(SolarEdgeController.class);
 
     private final SolarEdgeConfig conf;
 
-    private final HttpClientApi httpClientApi;
-
-    public SolarEdgeController(SolarEdgeConfig conf, HttpClientApi httpClientApi) {
+    public SolarEdgeController(SolarEdgeConfig conf) {
         this.conf = conf;
-        this.httpClientApi = httpClientApi;
     }
 
     @GetMapping("/solaredge/on")

@@ -6,13 +6,30 @@ project:
     url: "http://192.168.x.x:xxxx/jsonrpc"
   solaredge:
     site_id: <your_site_id>
+    # --- Mode 1 : OAuth 2.0 (Client ID / Client Secret) ---
+    # client-id: "<your_client_id>"
+    # client-secret: "<your_client_secret>"
+    # refresh-token: "<required_refresh_token_from_authorization_code_flow>"
+    # When no refresh token is found, the application logs an authorization URL at startup.
+    # Approve access once in a browser; setup-token protects the optional manual start endpoint.
+    # oauth:
+    #   redirect-uri: "https://your-public-host/solaredge/oauth/callback"
+    #   setup-token: "<separate_long_random_secret>"
+    #   scopes: "SITE_DATA DEVICE_DATA"
+    #   refresh-token-file: "./.solaredge-refresh-token"
+    #
+    # --- Mode 2 : Jeton direct (Bearer ou API Key) ---
     token: <custom_token>
+    # auth-type: "api-key" # "api-key" for Fleet Access (X-API-Key) or "bearer" for Site Access OAuth (Authorization: Bearer <token>)
+    # account-key: <optional_fleet_account_key>
+    # The v2 /power endpoint returns site production in QUARTER_HOUR buckets.
+    # Trigger thresholds below are compared with production (kW), not grid export/surplus.
     currentPowerFlow:
       triggerOffThreshold: 0.80
       triggerOffUrl: <url_to_call_if threshold_below_limit>
       triggerOnThreshold: 1.80
       triggerOnUrl: <url_to_call_if threshold_above_limit>
     url:
-      root: "https://monitoringapi.solaredge.com"
-      currentPowerFlow: "/site/%SITE_ID%/currentPowerFlow"
+      root: "https://monitoringapi.solaredge.com/v2"
+      power: "/sites/%SITE_ID%/power"
 

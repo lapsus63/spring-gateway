@@ -1,6 +1,8 @@
 # sensitive files
 application.yml
 kodi_payloads.json
+.solaredge-refresh-token
+.solaredge-refresh-token-*.tmp
 
 # Compiled class file
 *.class

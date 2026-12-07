@@ -43,6 +43,27 @@ public class HttpClientApi {
         return response;
     }
 
+    public HttpResponse<String> post(String serviceUrl, String body, String... headers) throws Exception {
+
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.of(connectTimeout, ChronoUnit.SECONDS))
+                .build();
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create(serviceUrl))
+                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
+        if (ArrayUtils.isNotEmpty(headers)) {
+            builder.headers(ArrayUtils.addAll(headers, ArrayUtils.toArray("User-Agent", "Java")));
+        } else {
+            builder.headers("User-Agent", "Java");
+        }
+        HttpRequest request = builder.build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (!HttpStatus.resolve(response.statusCode()).is2xxSuccessful()) {
+            logger.error(String.format("Unsuccessful API access. Error %s: %s", response.statusCode(), response.body()));
+        }
+        return response;
+    }
+
     public HttpResponse<String> get(String serviceUrl, String... headers) throws Exception {
 
         HttpClient client = HttpClient.newBuilder()
